@@ -1,0 +1,26 @@
+# PKI certificates and private keys
+/pki/
+*.key
+*.pem
+*.p12
+*.pfx
+*.csr
+
+# Generated reports and logs
+/reports/
+*.log
+*.lock
+
+# Backup and temporary files
+*-backup.sh
+*.bak
+*.tmp
+
+# Environment variables
+.env
+.env.*
+
+# Editor and system files
+.vscode/
+.idea/
+.DS_Store
