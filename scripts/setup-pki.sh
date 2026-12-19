@@ -19,48 +19,71 @@ mkdir -p "$PKI_DIR"
 cd "$PKI_DIR"
 
 # Root CA
-openssl req -x509 -newkey rsa:2048 \ # -x509 : Self-Signed Certificate (Root CA => Trust Anchor )
+# -x509: Generate a self-signed Root CA certificate (Trust Anchor).
+openssl req -x509 -newkey rsa:2048 \
     -noenc -sha256 -days 3650 \
-    -keyout root-ca.key \ # Private Key
-    -out root-ca.crt \ # Digital Certificate containing the Public Key
-    -subj "/CN=ISS Root CA" \ # Name of our Root CA
+    -keyout root-ca.key \
+    -out root-ca.crt \
+    -subj "/CN=ISS Root CA" \
     -addext "basicConstraints=critical,CA:TRUE,pathlen:1" \
-    -addext "keyUsage=critical,keyCertSign,cRLSign" # keyCertSign:Permission to sign certificates , cRLSign:certificate revocation lists  
+    -addext "keyUsage=critical,keyCertSign,cRLSign"
+
+# root-ca.key: Root CA private key.
+# root-ca.crt: Digital certificate containing the Root CA public key.
+# basicConstraints: Defines the certificate as a CA with path length 1.
+# keyCertSign: Permission to sign certificates.
+# cRLSign: Permission to sign certificate revocation lists.
 
 # Intermediate CA
-openssl req -new -newkey rsa:2048 \ # Creates a CSR
-    -noenc \ # Save private key without a password (allows Nginx & scripts to run automatically without manual input)
-    -keyout intermediate-ca.key \ # Private Key
-    -out intermediate-ca.csr \ # CSR
+# Generate the Intermediate CA private key and CSR.
+openssl req -new -newkey rsa:2048 \
+    -noenc \
+    -keyout intermediate-ca.key \
+    -out intermediate-ca.csr \
     -subj "/CN=ISS Intermediate CA"
-    
-# Create an Extensions file (.ext) to define the Intermediate CA's permissions
-# SKI & AKI link the Intermediate CA to the Root CA in the trust chain
-cat > intermediate-ca.ext <<'EXT' 
+
+# -noenc: Save the private key without a password.
+# This allows automated operation without manual password input.
+# intermediate-ca.key: Intermediate CA private key.
+# intermediate-ca.csr: Certificate Signing Request.
+
+# Create an Extensions file (.ext) to define the Intermediate CA's permissions.
+# SKI & AKI link the Intermediate CA to the Root CA in the trust chain.
+cat > intermediate-ca.ext <<'EXT'
 basicConstraints=critical,CA:TRUE,pathlen:0
 keyUsage=critical,keyCertSign,cRLSign
-subjectKeyIdentifier=hash 
-authorityKeyIdentifier=keyid,issuer 
+subjectKeyIdentifier=hash
+authorityKeyIdentifier=keyid,issuer
 EXT
 
 # Sign Intermediate CA Certificate
 openssl x509 -req \
-    -in intermediate-ca.csr \ # CSR
-    -CA root-ca.crt \ # Signing Authority
-    -CAkey root-ca.key \ # Root CA Private Key
-    -CAcreateserial \ # Certificate Serial Number & creates root-ca.srl
+    -in intermediate-ca.csr \
+    -CA root-ca.crt \
+    -CAkey root-ca.key \
+    -CAcreateserial \
     -out intermediate-ca.crt \
     -days 1825 -sha256 \
-    -extfile intermediate-ca.ext # Apply Extensions
+    -extfile intermediate-ca.ext
 
-# Server certificate
+# -in: Intermediate CA CSR.
+# -CA: Root CA certificate (Signing Authority).
+# -CAkey: Root CA private key.
+# -CAcreateserial: Generate a certificate serial number.
+# -extfile: Apply the Intermediate CA extensions.
+
+# Server Certificate
 
 # Generate Server Private Key & CSR
-openssl req -new -newkey rsa:2048 \ # CSR 
-    -noenc \ # Save private key without a password (allows Nginx & scripts to run automatically without manual input)
+openssl req -new -newkey rsa:2048 \
+    -noenc \
     -keyout server.key \
     -out server.csr \
     -subj "/CN=secure-test.local"
+
+# server.key: Server private key.
+# server.csr: Server Certificate Signing Request.
+# -noenc: Store the server private key without a password for automated use.
 
 # Define Server Certificate Extensions
 cat > server.ext <<'EXT'
@@ -73,14 +96,21 @@ authorityKeyIdentifier=keyid,issuer
 EXT
 
 # Sign Server Certificate
-openssl x509 -req \ 
-    -in server.csr \ # CSR
+openssl x509 -req \
+    -in server.csr \
     -CA intermediate-ca.crt \
     -CAkey intermediate-ca.key \
-    -CAcreateserial \ # Certificate Serial Number & creates intermediate-ca.srl
-    -out server.crt \ #server.crt  → Signed Digital Certificate
+    -CAcreateserial \
+    -out server.crt \
     -days 365 -sha256 \
-    -extfile server.ext # Apply Extensions
+    -extfile server.ext
+
+# -in: Server CSR.
+# -CA: Intermediate CA certificate.
+# -CAkey: Intermediate CA private key.
+# -CAcreateserial: Generate a certificate serial number.
+# -out: Signed server certificate.
+# -extfile: Apply server certificate extensions.
 
 # Complete certificate chain
 cat server.crt intermediate-ca.crt > fullchain.pem
