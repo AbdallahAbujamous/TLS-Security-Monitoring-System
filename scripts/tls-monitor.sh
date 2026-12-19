@@ -6,7 +6,8 @@ if [[ "${1:-}" == "--summary" ]]; then # if 1st argument == "--summary"
     shift # Remove the first argument
 
     # Run the same script and filter its output using AWK
-    bash "${BASH_SOURCE[0]}" "$@" 2>&1 | \ # "$@" => all arguments after shift
+    # "$@" passes all remaining arguments after shift.
+    bash "${BASH_SOURCE[0]}" "$@" 2>&1 | \
     awk '
         #### Display essential scan information
         
@@ -302,7 +303,7 @@ echo "[5] Certificate Trust Validation"
 TRUST_RESULT=$(timeout 15 openssl s_client \
     -connect "$HOST:$PORT" \
     -servername "$HOST" \
-    -CAfile "$CA_FILE" \ 
+    -CAfile "$CA_FILE" \
     -verify_return_error \
     -brief </dev/null 2>&1)
 
@@ -385,7 +386,7 @@ NMAP_EXIT=$?
 
 # Check if the Nmap scan failed or returned no TLS data
 # First Condition — Execution Failure , Second Condition — Missing TLS Information
-if [[ $NMAP_EXIT -ne 0 ]] || \ 
+if [[ $NMAP_EXIT -ne 0 ]] || \
     ! grep -qE 'TLSv[0-9]+\.[0-9]+:' <<< "$NMAP_RESULT"; then
 
     finding ERROR "Unable to complete TLS configuration analysis."
@@ -424,7 +425,7 @@ else
         finding ERROR "Unable to identify supported cipher suites."
 
     # Unapproved Cipher Suites , -v : Find non-matching lines
-    elif UNAPPROVED_CIPHERS=$(echo "$CIPHERS" | \ 
+    elif UNAPPROVED_CIPHERS=$(echo "$CIPHERS" | \
         grep -vxE "$APPROVED_CIPHERS"); then
 
         finding CRITICAL "Unapproved cipher suites detected."
@@ -444,7 +445,7 @@ echo "[8] HTTPS Connectivity Validation"
 
 # Send an HTTPS HEAD request using the trusted CA (Execute the HTTPS Request)
 # --cacert "$CA_FILE" : Use the local Root CA file to validate the server certificate (Signature Verification)
-HTTPS_RESULT=$(curl --cacert "$CA_FILE" \ 
+HTTPS_RESULT=$(curl --cacert "$CA_FILE" \
     --connect-timeout 10 \
     --max-time 20 \
     -sS -I \
