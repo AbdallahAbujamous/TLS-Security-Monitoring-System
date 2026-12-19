@@ -1,0 +1,23 @@
+Report file  : ~/iss-tls-lab/reports/secure-test.local_4443_20261205_193513_jzjDZy.log
+========================================
+     TLS Security Monitoring System
+========================================
+Target       : secure-test.local
+Port         : 4443
+Trusted CA   : ~/iss-tls-lab/pki/root-ca.crt
+Scan Time    : 2026-12-05 19:35:13 +03
+========================================
+
+[1] Certificate Collection
+[ERROR] Unable to retrieve server certificate.
+Remediation: Check service availability and network connectivity.
+
+========================================
+       SECURITY ASSESSMENT SUMMARY
+========================================
+Passed checks    : 0
+Warnings         : 0
+Critical issues  : 0
+Scan errors      : 1
+
+OVERALL STATUS: INCOMPLETE

@@ -1,0 +1,88 @@
+Report file  : ~/iss-tls-lab/reports/secure-test.local_443_20261205_192418_WP4xYr.log
+========================================
+     TLS Security Monitoring System
+========================================
+Target       : secure-test.local
+Port         : 443
+Trusted CA   : ~/iss-tls-lab/pki/expired-test.crt
+Scan Time    : 2026-12-05 19:24:18 +03
+========================================
+
+[1] Certificate Collection
+[PASS] Server certificate retrieved successfully.
+
+[2] Certificate Information
+subject=CN=secure-test.local
+issuer=CN=secure-test.local
+notBefore=Nov  1 00:00:00 2024 GMT
+notAfter=Nov  1 00:00:00 2025 GMT
+X509v3 Subject Alternative Name: 
+    DNS:secure-test.local
+        Signature Algorithm: sha256WithRSAEncryption
+            Public Key Algorithm: rsaEncryption
+                Public-Key: (2048 bit)
+    Signature Algorithm: sha256WithRSAEncryption
+
+[3] Certificate Expiration Analysis
+Expiration date : Nov  1 00:00:00 2025 GMT
+Days remaining  : -399
+[CRITICAL] Certificate has expired.
+Remediation: Replace the expired certificate immediately.
+
+[4] Hostname Validation
+[PASS] Certificate hostname matches the target.
+
+[5] Certificate Trust Validation
+[CRITICAL] Certificate verification failed.
+verify error:num=10:certificate has expired
+4007CCE34B7F0000:error:0A000086:SSL routines:tls_post_process_server_certificate:certificate verify failed:../ssl/statem/statem_clnt.c:2125:
+4007CCE34B7F0000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:../ssl/ssl_lib.c:2804:
+Remediation: Check certificate validity, trusted CA and intermediate certificates.
+
+[6] Key and Signature Strength Analysis
+Key algorithm       : rsaEncryption
+Key size            : 2048 bits
+Signature algorithm : sha256WithRSAEncryption
+[PASS] Public key meets the security baseline.
+[PASS] Signature algorithm meets the security baseline.
+
+[7] TLS Protocol and Cipher Analysis
+Running Nmap security scan...
+Supported protocols:
+TLSv1.2
+TLSv1.3
+[PASS] TLS versions meet the security policy.
+
+Supported cipher suites:
+TLS_AKE_WITH_AES_128_GCM_SHA256
+TLS_AKE_WITH_AES_256_GCM_SHA384
+TLS_AKE_WITH_CHACHA20_POLY1305_SHA256
+TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+[PASS] Cipher suites meet the security policy.
+
+[8] HTTPS Connectivity Validation
+[CRITICAL] HTTPS certificate verification failed.
+curl: (60) SSL certificate OpenSSL verify result: certificate has expired (10)
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+Remediation: Check certificate validity, hostname and trust chain.
+
+[9] HTTP-to-HTTPS Redirection
+HTTP status : 301
+Location    : https://secure-test.local/
+[PASS] HTTP-to-HTTPS redirection configured correctly.
+
+========================================
+       SECURITY ASSESSMENT SUMMARY
+========================================
+Passed checks    : 7
+Warnings         : 0
+Critical issues  : 3
+Scan errors      : 0
+
+OVERALL STATUS: NON-COMPLIANT
+========================================

@@ -1,0 +1,78 @@
+Report file  : ~/iss-tls-lab/reports/secure-test.local_443_20261205_192130_LL6w71.log
+========================================
+     TLS Security Monitoring System
+========================================
+Target       : secure-test.local
+Port         : 443
+Trusted CA   : ~/iss-tls-lab/pki/root-ca.crt
+Scan Time    : 2026-12-05 19:21:30 +03
+========================================
+
+[1] Certificate Collection
+[PASS] Server certificate retrieved successfully.
+
+[2] Certificate Information
+subject=CN=secure-test.local
+issuer=CN=ISS Intermediate CA
+notBefore=Dec  5 16:21:07 2026 GMT
+notAfter=Dec 25 16:21:07 2026 GMT
+X509v3 Subject Alternative Name: 
+    DNS:secure-test.local
+        Signature Algorithm: sha256WithRSAEncryption
+            Public Key Algorithm: rsaEncryption
+                Public-Key: (2048 bit)
+    Signature Algorithm: sha256WithRSAEncryption
+
+[3] Certificate Expiration Analysis
+Expiration date : Dec 25 16:21:07 2026 GMT
+Days remaining  : 19
+[WARNING] Certificate expires within 30 days.
+Remediation: Schedule certificate renewal.
+
+[4] Hostname Validation
+[PASS] Certificate hostname matches the target.
+
+[5] Certificate Trust Validation
+[PASS] Certificate chain verification successful.
+
+[6] Key and Signature Strength Analysis
+Key algorithm       : rsaEncryption
+Key size            : 2048 bits
+Signature algorithm : sha256WithRSAEncryption
+[PASS] Public key meets the security baseline.
+[PASS] Signature algorithm meets the security baseline.
+
+[7] TLS Protocol and Cipher Analysis
+Running Nmap security scan...
+Supported protocols:
+TLSv1.2
+TLSv1.3
+[PASS] TLS versions meet the security policy.
+
+Supported cipher suites:
+TLS_AKE_WITH_AES_128_GCM_SHA256
+TLS_AKE_WITH_AES_256_GCM_SHA384
+TLS_AKE_WITH_CHACHA20_POLY1305_SHA256
+TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+[PASS] Cipher suites meet the security policy.
+
+[8] HTTPS Connectivity Validation
+HTTP status code: 200
+[PASS] HTTPS connection successful.
+
+[9] HTTP-to-HTTPS Redirection
+HTTP status : 301
+Location    : https://secure-test.local/
+[PASS] HTTP-to-HTTPS redirection configured correctly.
+
+========================================
+       SECURITY ASSESSMENT SUMMARY
+========================================
+Passed checks    : 9
+Warnings         : 1
+Critical issues  : 0
+Scan errors      : 0
+
+OVERALL STATUS: WARNING
+========================================

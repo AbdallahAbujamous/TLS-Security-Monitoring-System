@@ -24,3 +24,6 @@
 .vscode/
 .idea/
 .DS_Store
+
+# Publish verified experimental reports only
+!results/reports/*.log
